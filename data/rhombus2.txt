@@ -1,0 +1,7 @@
+width height assignments wins optimal greedy_min greedy_max
+2 2 16 8 40 40 40
+first_site pivotal_assignments optimal_cost_total_if_first
+0 2 44
+1 4 40
+2 4 40
+3 2 44

@@ -1,0 +1,222 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pb}{\mathbb{P}}
+
+\title[Certificates in a prescribed set of sites]{Certificates for the critical percolation crossing in a prescribed set of sites}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+In critical site percolation on the $n\times n$ Hex rhombus of the triangular lattice, let $P_n(m)$ be the largest probability, over fixed sets $S$ of at most $m$ sites, that the colours on $S$ already decide whether there is a black left-right crossing. We prove that $ce^{-Cn^2/m}\le P_n(m)\le Ce^{-cn^2/m}$ for $n\le m\le n^2$, with absolute constants $c,C>0$. Consequently, an exact algorithm whose query sequence always follows one of $K$ query orders fixed in advance has expected cost at least $cn^2/(1+\log K)$, and every exact algorithm satisfies $H(J\mid R)\ge cn^2\,\E[1/|J|]-C$, where $J$ is its set of queried sites and $R$ its private randomness. These bounds limit how an algorithm with fewer than order $n^2$ queries must adapt; the optimal exponent for unrestricted algorithms, known to lie in $[3/2,7/4]$, remains open. We also compute the optimal expected query cost on rhombi of side $2$, $3$ and $4$ and find that the most-pivotal rule is not optimal for side $3$ and $4$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Consider critical site percolation on the triangular lattice: every site is black or white with probability $1/2$, independently. On the Hex rhombus $R_n$ of $n\times n$ sites, which in lattice coordinates is $[0,n)^2$, the neighbours of $(x,y)$ being $(x\pm1,y)$, $(x,y\pm1)$, $(x+1,y-1)$ and $(x-1,y+1)$, let $f_n$ be the indicator of a black left-right crossing. A randomized algorithm that queries sites one at a time until it knows $f_n$ has expected cost $C(A)=\E|J|$, where $J$ is the set of queried sites; it is \emph{exact} if, for every input, with probability one over its private randomness $R$ it stops and outputs $f_n$. Garban and Steif asked for the smallest $\sigma$ such that algorithms of cost $n^{\sigma+o(1)}$ exist~\cite[Chapter~VIII]{GS12}. The exploration of the percolation interface gives $\sigma\le7/4$~\cite{SS10}, and the inequality of O'Donnell and Servedio~\cite{OS07}, combined with the four-arm exponent~\cite{SW01}, gives $\sigma\ge3/2$~\cite[Theorem~VIII.6]{GS12}.
+
+An algorithm with cost much smaller than $n^2$ must adapt its choice of sites to what it has seen. A quantitative form of this comes from sparse reconstruction: Galicza and Pete~\cite[Theorem~1.3]{GP} proved for critical bond percolation on $\mathbb Z^2$, and noted that the argument applies to the Hex rhombus, that the $L^2$-clue $\operatorname{Var}(\E[f_n\mid\mathcal F_{U_n}])/\operatorname{Var}f_n$ of a fixed set $U_n$ of $o(n^2)$ bits (edges, respectively sites) tends to $0$, where $\mathcal F_U$ is the $\sigma$-field of the colours on $U$. Since $\Pb(f_n=1)=1/2$ and $|\E[f_n\mid\mathcal F_S]-1/2|=1/2$ on the event that the colours on $S$ decide $f_n$, that event has probability at most $4\operatorname{Var}(\E[f_n\mid\mathcal F_S])$, so their argument already gives that a fixed set of $o(n^2)$ sites decides the crossing with probability tending to $0$; the new content below is the exponential rate. We determine how likely a fixed set of $m$ sites is to decide the crossing. A \emph{certificate} is a set of observed colours that decides $f_n$ for every completion of the other sites.
+
+\begin{theorem}\label{thm:main}
+Let $P_n(m)$ be the maximum, over sets $S\subset R_n$ with $|S|\le m$, of the probability that the colours on $S$ contain a certificate. There are absolute constants $c,C>0$ such that
+\begin{equation}\label{eq:main}
+ c\,e^{-Cn^2/m}\le P_n(m)\le C\,e^{-cn^2/m}\qquad(n\le m\le n^2),
+\end{equation}
+and $P_n(m)=0$ for $m<n$.
+\end{theorem}
+
+\begin{corollary}\label{cor:menu}
+Let $A$ be an exact algorithm that uses independent private randomness and, for each value of it, follows one of $K$ query orders fixed in advance, in the sense that each realized query sequence is a prefix of one of them; the menu may depend on the value of the randomness, and the choice within it may depend on everything observed. Then $\E|J|\ge cn^2/(1+\log K)$.
+\end{corollary}
+
+\begin{corollary}\label{cor:entropy}
+For every exact algorithm with private randomness $R$ and set of queried sites $J$,
+\[
+ H(J\mid R)\ge cn^2\,\E[1/|J|]-C\ge \frac{cn^2}{\E|J|}-C,
+\]
+with entropy in natural units.
+\end{corollary}
+
+So an algorithm whose expected cost is $n^{2-\epsilon}$ must, for some value of its randomness, spread its query sets over at least $\exp(cn^\epsilon-C)$ possibilities, and if its choices are routed through binary decisions among whole query orders, it needs at least of order $n^\epsilon$ of them. Neither statement improves the bounds on $\sigma$.
+
+Section~\ref{sec:local} proves a local estimate, Section~\ref{sec:proof} proves Theorem~\ref{thm:main}, Section~\ref{sec:cor} the corollaries, and Section~\ref{sec:finite} reports exact computations on small rhombi.
+
+\section{A local estimate}\label{sec:local}
+
+\begin{lemma}\label{lem:local}
+For every $\theta>0$ there are $\eta>0$ and $L_0$ such that the following holds for every parallelogram $\Pi$ of the triangular lattice with sides along the lattice coordinate directions and side lengths $\lfloor\alpha L\rfloor$ and $\lfloor\beta L\rfloor$, where $(\alpha,\beta)$ lies in a fixed finite set $F$ and $L\ge L_0$ ($\eta$ and $L_0$ depending on $\theta$ and $F$): for every set $U$ of at most $\eta L^2$ sites, the probability that $U$ contains a black crossing of $\Pi$ in a prescribed direction is at most $\theta$. The same holds for white crossings.
+\end{lemma}
+
+\begin{proof}
+This is a variant of the sparse-reconstruction argument of Galicza and Pete~\cite{GP}, applied to these fixed shapes; we include it because a crossing in the short direction is needed. Colours are defined on the whole lattice. Let $g$ be the centred indicator of the crossing of $\Pi$, $g_d$ its translate by a lattice vector $d$, and $P_U$ the conditional expectation given the colours in $U$. For $d$ uniform in $[-\epsilon L,\epsilon L]^2$ (in lattice coordinates), expanding in product Fourier characters gives
+\[
+ \E_d\|P_Ug_d\|_2^2\le\frac{|U|}{(2\lfloor\epsilon L\rfloor+1)^2}\,\|g\|_2^2,
+\]
+since the constant coefficient vanishes and the translate of a nonempty support lies in $U$ with probability at most that of a single one of its sites. Moreover $\lim_{\epsilon\downarrow0}\limsup_{L\to\infty}\sup_d\|g-g_d\|_2=0$: for a crossing of $[0,a]\times[0,b]$ in the first direction and $h=\lceil\epsilon L\rceil$, all the shifted crossing events lie between the crossing events of $[-h,a+h]\times[h,b-h]$ and $[h,a-h]\times[-h,b+h]$, whose probabilities converge, as $L\to\infty$, to values of Cardy's function at aspect ratios that differ by $O(\epsilon)$~\cite{Smi01}; by continuity of that function the difference tends to $0$ as $\epsilon\downarrow0$. Since the centred indicators have the same mean, $\|g-g_d\|_2^2$ is the probability of the symmetric difference of the crossing events of $\Pi$ and $\Pi+d$, which is at most the difference of the two sandwich probabilities, since both events lie between the two sandwich events. Since $P_U$ is a contraction, $\|P_Ug\|_2\le\E_d\|g-g_d\|_2+\E_d\|P_Ug_d\|_2$, and choosing $\epsilon$ small, then $L$ large and $\eta$ small makes $\|P_Ug\|_2$ as small as we like. On the event that $U$ contains a black crossing, the conditional crossing probability is one, so $P_Ug$ equals the probability $q$ that $\Pi$ has no crossing, which is bounded below by Russo--Seymour--Welsh~\cite{Rus78,SW78} (for site percolation on the triangular lattice see~\cite[Theorem~II.1]{GS12}); hence the probability of that event is at most $\|P_Ug\|_2^2/q^2$, which is small.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\emph{Upper bound.} On the Hex rhombus, the colours on $S$ decide $f_n$ only if $S$ contains a black left-right crossing or a white top-bottom crossing: if neither, completing outside $S$ in white and in black gives both outcomes, by planar duality (the Hex lemma~\cite{Gal79}). Either crossing has at least $n$ sites, so $P_n(m)=0$ for $m<n$. We bound the probability that $S$ contains a black left-right crossing; the white case is the same.
+
+Tile the plane by boxes of $L\times L$ sites. In lattice coordinates, for the box $B=[0,L)^2$ let $B^*=[-L,2L)^2$ be the $3\times3$ block of boxes around it, and let the inner boundary of $B^*$ be the set of its sites that have a lattice neighbour outside $B^*$; since every neighbour step changes each coordinate by at most one, this is the union of the four sides $x=-L$, $x=2L-1$, $y=-L$ and $y=2L-1$. Other boxes are treated by translation. Call $B$ \emph{dense} if $|S\cap B^*|>\eta L^2$. Each site lies in nine of the sets $B^*$, so there are at most $9m/(\eta L^2)$ dense boxes. Call $B$ \emph{traversed} if black sites of $S$ inside $B^*$ connect $B$ to the inner boundary of $B^*$; this event depends only on $B^*$. If an $S$-black path in $B^*$ goes from $B$ to the side $x=-L$, say, then after its last visit to $\{x\ge0\}$ it stays in the strip $[-L,-1]\times[-L,2L)$, since every step changes $x$ by at most one, and runs from $x=-1$ to $x=-L$: it crosses this $L\times3L$ parallelogram in the short direction by black sites of $S$. So for a box that is not dense, Lemma~\ref{lem:local}, applied with $\theta/4$ to the four strips $[-L,-1]\times[-L,2L)$, $[L,2L)\times[-L,2L)$ and their transposes (the shape $1\times3$ in both orientations, crossed in the short direction), shows that $B$ is traversed with probability at most $\theta$.
+
+Suppose $n>8L$. A black crossing of $R_n$ inside $S$ visits a chain of boxes, consecutive ones adjacent in the eight-neighbour sense, and each visited box is traversed because the crossing leaves its $B^*$. This chain contains a self-avoiding path of $\ell=\lfloor n/(2L)\rfloor$ distinct traversed boxes starting at the left side, and there are at most $(n/L+2)8^\ell$ such paths. Choose $\theta$ with $8\theta^{1/18}<1/2$ and put $L=\max\{L_0,\lceil Km/n\rceil\}$ with $K=72/\eta$. Since $\ell\ge n/(4L)$ when $n>8L$, the number of dense boxes is then at most $9m/(\eta L^2)\le n/(8L)\le\ell/2$. (The constants are chosen in the order $\theta$, then $\eta$ and $L_0$ from Lemma~\ref{lem:local} at $\theta/4$ for the shape $1\times3$, then $K$.) Then each path contains at least $\ell/2$ boxes that are not dense; sorting their coordinates modulo three, some class contains at least $\ell/18$ of them with pairwise disjoint sets $B^*$, so their traversal events are independent. The union bound gives probability at most $(n/L+2)\,8^\ell\theta^{\ell/18}\le Ce^{-cn/L}$, and $L\le C'm/n$ since $m\ge n$. If $n\le8L$, then $n^2/m\le\max(8L_0,16K)$ is bounded and the bound holds after changing the constant.
+
+\emph{Lower bound.} Let $w=\lfloor m/n\rfloor\ge1$ and let $S$ be a strip $[0,n)\times[y_0,y_0+w)$ of width $w$ across the rhombus, so that $|S|\le m$. Let $q=\lfloor n/w\rfloor$ and $I=[y_0,y_0+w)$. If $q\le2$, take the single block $S$, of length between $w$ and $3w$, and require a black horizontal crossing of it. Otherwise take the blocks $[kw,(k+2)w)\times I$ for $0\le k\le q-3$ and the last block $[(q-2)w,n)\times I$, of length between $2w$ and $3w$, with the overlaps $[(k+1)w,(k+2)w)\times I$ for $0\le k\le q-3$, and require black crossings of each block in the long (horizontal) direction and of each overlap in the vertical direction. On the triangular lattice a left-right and a top-bottom crossing of the same parallelogram share a site, since the lattice is a planar triangulation, so these paths join into a left-right crossing of $R_n$ inside $S$. The long-direction crossing probability of a block of length between $w$ and $3w$ and width $w$, and the crossing probability of a $w\times w$ overlap, are bounded below uniformly in $w\ge1$ by Russo--Seymour--Welsh~\cite{Rus78,SW78} (for site percolation on the triangular lattice see~\cite[Theorem~II.1]{GS12}), and by positive association (Harris--FKG~\cite{Har60}) the intersection of these $O(n/w)$ events has probability at least $\exp(-O(n/w))=\exp(-O(n^2/m))$. \qed
+
+\section{The corollaries}\label{sec:cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:menu}]
+Fix the private randomness. If the algorithm stops by its $m$-th query, the colours on the first $m$ sites of one of the $K$ orders contain a certificate. By Theorem~\ref{thm:main} and a union bound, $\Pb(|J|\le m)\le CKe^{-cn^2/m}$. Taking $m$ the integer part of a small constant times $n^2/(1+\log K)$ makes this at most $1/2$, so $\E|J|\ge m/2$; when this $m$ is below $n$, use $|J|\ge n$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:entropy}]
+Fix a value of $R$ at which the algorithm is exact on every input; this holds for almost every value because the input space is finite. When $J=S$, the colours on $S$ certify the output, so $\Pb(J=S\mid R)\le Ce^{-cn^2/|S|}$ by Theorem~\ref{thm:main}, although $J$ is chosen adaptively. Taking the expectation of $-\log\Pb(J\mid R)$ at the realized $J$, averaging over $R$, and applying Jensen's inequality to $1/|J|$ gives the claim.
+\end{proof}
+
+\section{Exact values on small rhombi}\label{sec:finite}
+
+For a partial colouring $s$ with $k$ free sites, let $W(s)$ be the number of its completions with a black crossing; $s$ is terminal when $W(s)\in\{0,2^k\}$. The sum $D(s)$ over the $2^k$ completions of the optimal remaining number of queries satisfies $D(s)=0$ at terminal states and
+\[
+ D(s)=2^k+\min_{i\ \mathrm{free}}\{D(s,i{=}0)+D(s,i{=}1)\}
+\]
+otherwise, by conditioning on the first query (randomizing the first query cannot lower the minimum). By monotonicity, the number of completions of the other free sites at which $i$ is pivotal is $W(s,i{=}1)-W(s,i{=}0)$, so the same recursion, minimized or maximized over the sites of largest pivotal count, gives the range of costs of the most-pivotal rule over all tie-breaking policies. Table~\ref{tab:rhombus} lists the results.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum expected number of queries and the expected number for the most-pivotal rule (both tie-breaking extremes coincide) on the $n\times n$ Hex rhombus.}
+\label{tab:rhombus}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$n$ & minimum & most-pivotal rule \\
+\midrule
+$2$ & $40/16=2.5$ & $40/16=2.5$ \\
+$3$ & $2220/512\approx4.3359$ & $2252/512\approx4.3984$ \\
+$4$ & $422484/65536\approx6.4466$ & $425860/65536\approx6.4981$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the $3\times3$ rhombus the centre is the unique most-pivotal first site ($82$ pivotal settings of the other eight sites), while the optimal first queries are the two ends of the short diagonal ($78$ each). On the $4\times4$ rhombus the ends of the same diagonal are optimal first queries while two interior sites have larger pivotal probability. Most-pivotal play is optimal for the game of random-turn Hex~\cite{PSSW07}; the table shows that it does not minimize the expected query cost. Peres, Schramm, Sheffield and Wilson asked whether there is an asymptotically more efficient algorithm than playing random-turn Hex for determining the crossing~\cite{PSSW07}; these finite computations say nothing about that asymptotic question. In random-turn Hex, stopped once the winner is determined, the optimal moves are exactly the most-pivotal sites~\cite[Section~3]{PSSW07} and the colour placed is a fair coin, so the game is the most-pivotal rule run until the stones form a certificate; an exhaustive check over all optimal moves, allowing each player to break ties differently, shows that the third column of Table~\ref{tab:rhombus} is the expected length of optimally played random-turn Hex on these boards. The $4\times4$ computation visits all $3^{16}$ partial colourings.
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item Does $n^{-2}m\log(1/P_n(m))$ converge as $n\to\infty$ and $n^2/m\to\infty$? The upper bound comes from a union bound over chains of $\ell$ boxes with a factor $8^\ell$ and a loss $\theta^{1/18}$ from the independence classes, and the lower bound from Russo--Seymour--Welsh, so the two constants in~\eqref{eq:main} are far apart and the method does not see a limit.
+\item Does Theorem~\ref{thm:main} hold for critical bond percolation on $\mathbb Z^2$? The only step that uses the triangular lattice is Lemma~\ref{lem:local}, through Cardy's formula~\cite{Smi01}; replacing it by a translation-continuity estimate from the half-plane three-arm exponent and Russo--Seymour--Welsh, as in the proof of~\cite[Theorem~1.3]{GP}, should suffice but is not carried out here.
+\item What is the smallest $\sigma$ such that exact algorithms of cost $n^{\sigma+o(1)}$ exist~\cite[Section~VIII.4]{GS12}? Corollaries~\ref{cor:menu} and~\ref{cor:entropy} constrain how an algorithm with $o(n^2)$ queries must adapt, but they bound the number of query orders and the conditional entropy, not the number of queries, so they leave $\sigma\in[3/2,7/4]$ untouched.
+\item Is playing random-turn Hex asymptotically optimal among exact algorithms~\cite{PSSW07}? Table~\ref{tab:rhombus} shows that the most-pivotal rule is not optimal on rhombi of side $3$ and $4$, but the exhaustive computation over all partial colourings does not extend beyond side $4$, and nothing in it controls the ratio of the two costs as $n\to\infty$.
+\item For which sets $S$ with $|S|=m$ is the maximum in $P_n(m)$ attained, up to constants? The lower bound uses a straight strip of width $m/n$; the upper bound shows that any good set must contain chains of boxes that are not dense, but it does not identify the extremal shapes or rule out sets that beat the strip by more than a constant in the exponent.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The program and outputs of Section~\ref{sec:finite} are in the repository
+\url{https://github.com/yspennstate/percolation-crossing-certificates-prescribed-sites}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorem~\ref{thm:main}, its corollaries and the computations of Section~\ref{sec:finite} were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text. No proof assistant was used. The sparse-reconstruction method is due to Galicza and Pete~\cite{GP}, and the question to Garban and Steif~\cite{GS12}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Gal79}
+D.~Gale,
+\emph{The game of Hex and the Brouwer fixed-point theorem},
+Amer.\ Math.\ Monthly \textbf{86} (1979), 818--827. \url{https://doi.org/10.1080/00029890.1979.11994922}
+
+\bibitem{GP}
+P.~Galicza and G.~Pete,
+\emph{Sparse reconstruction in spin systems I: iid spins},
+Israel J.\ Math.\ \textbf{262} (2024), 43--96; arXiv:2010.10483. \url{https://doi.org/10.1007/s11856-024-2606-0}
+
+\bibitem{GS12}
+C.~Garban and J.~E.~Steif,
+\emph{Noise sensitivity and percolation}, in: D.~Ellwood, C.~Newman, V.~Sidoravicius and W.~Werner (eds.),
+Probability and Statistical Physics in Two and More Dimensions, Clay Math.\ Proc.\ \textbf{15}, Amer.\ Math.\ Soc., Providence, RI, 2012, 49--154; arXiv:1102.5761v3 (\emph{Lectures on noise sensitivity and percolation}).
+
+\bibitem{Har60}
+T.~E.~Harris,
+\emph{A lower bound for the critical probability in a certain percolation process},
+Proc.\ Cambridge Philos.\ Soc.\ \textbf{56} (1960), 13--20. \url{https://doi.org/10.1017/S0305004100034241}
+
+\bibitem{OS07}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844. \url{https://doi.org/10.1137/060669309}
+
+\bibitem{PSSW07}
+Y.~Peres, O.~Schramm, S.~Sheffield and D.~B.~Wilson,
+\emph{Random-turn Hex and other selection games},
+Amer.\ Math.\ Monthly \textbf{114} (2007), 373--387. \url{https://doi.org/10.1080/00029890.2007.11920428}
+
+\bibitem{Rus78}
+L.~Russo,
+\emph{A note on percolation},
+Z.\ Wahrsch.\ Verw.\ Gebiete \textbf{43} (1978), 39--48. \url{https://doi.org/10.1007/BF00535274}
+
+\bibitem{SS10}
+O.~Schramm and J.~E.~Steif,
+\emph{Quantitative noise sensitivity and exceptional times for percolation},
+Ann.\ of Math.\ \textbf{171} (2010), 619--672; arXiv:math/0504586.
+
+\bibitem{SW78}
+P.~D.~Seymour and D.~J.~A.~Welsh,
+\emph{Percolation probabilities on the square lattice},
+Ann.\ Discrete Math.\ \textbf{3} (1978), 227--245. \url{https://doi.org/10.1016/S0167-5060(08)70509-0}
+
+\bibitem{Smi01}
+S.~Smirnov,
+\emph{Critical percolation in the plane: conformal invariance, Cardy's formula, scaling limits},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \textbf{333} (2001), 239--244. \url{https://doi.org/10.1016/S0764-4442(01)01991-7}
+
+\bibitem{SW01}
+S.~Smirnov and W.~Werner,
+\emph{Critical exponents for two-dimensional percolation},
+Math.\ Res.\ Lett.\ \textbf{8} (2001), 729--744. \url{https://doi.org/10.4310/MRL.2001.v8.n6.a4}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,12 @@
+width height assignments wins optimal greedy_min greedy_max
+3 3 512 256 2220 2252 2252
+first_site pivotal_assignments optimal_cost_total_if_first
+0 26 2468
+1 52 2312
+2 78 2220
+3 52 2312
+4 82 2252
+5 52 2312
+6 78 2220
+7 52 2312
+8 26 2468
